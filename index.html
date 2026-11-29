@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#355c4d">
-<title>Cello-Trainer 0.7</title>
+<title>Cello-Trainer 0.2</title>
 <style>
 :root {
     --green: #2f7d5b;
@@ -198,100 +198,11 @@ button:focus-visible, [role="button"]:focus-visible {
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
 }
-
-/* Spielmodus: Aufgaben und Griffbrett bleiben gleichzeitig sichtbar. */
-.game-panel { border: 2px solid #b6d8c3; background: #f8fffa; }
-.game-top { display:flex; align-items:center; justify-content:space-around; flex-wrap:wrap; gap:12px; }
-.game-metric { text-align:center; min-width:100px; }
-.game-metric strong { display:block; font-size:clamp(1.8rem,5vw,2.8rem); font-variant-numeric:tabular-nums; }
-.game-metric small { color:var(--muted); }
-#game-stars { font-size:2rem; letter-spacing:3px; text-align:center; color:#aeb5b0; margin:8px 0; }
-#game-stars .earned { color:#e0a600; }
-#game-progress { width:100%; height:12px; accent-color:var(--green); }
-.game-actions { margin-top:12px; }
-#game-result { text-align:center; font-weight:700; margin-top:10px; }
-#history-list { width:100%; border-collapse:collapse; font-size:.92rem; }
-#history-list th,#history-list td { padding:9px 6px; text-align:left; border-bottom:1px solid #e2e9e4; }
-#history-list th { color:var(--muted); }
-.history-scroll { overflow-x:auto; }
-#history-list td:nth-child(3) { white-space:nowrap; }
-body.game-active section[aria-label="Bedienung"] { display:none; }
-body.game-active #exercise-button,body.game-active #hint-button { display:none; }
-body.game-active .notation-wrap { padding:4px; margin:5px 0; }
-body.game-active #staff { width:min(100%,310px); }
-body.game-active .board-container { margin-top:5px; padding:6px; }
-body.game-active #fingerboard { width:min(100%,590px); }
-body.game-active .note-text { visibility:hidden; }
-body.game-active .note-circle.out-of-scale { opacity:.85; fill:white; }
-body.game-active .hint { display:none; }
-body.game-active #history-panel,body.game-active #game-setup { display:none; }
-.game-setup { display:grid; grid-template-columns: 1fr; gap:6px; margin:8px 0 14px; }
-.game-setup label { font-weight:700; }
-.game-setup select { font:inherit; padding:12px; border:1px solid #aabcb1; border-radius:10px; width:100%; background:white; }
-body.game-active .note-position.game-disabled { pointer-events:none; opacity:.16; }
-body.game-active .note-position.game-disabled .note-circle { fill:#aaa; }
-
-body.game-active .subtitle { display:none; }
-body.game-active h1 { font-size:1.25rem; margin:0; }
-body.game-active .game-panel { margin:6px 0; padding:8px 12px; }
-body.game-active #game-result { display:none; }
-
-/* iPad-Spielansicht: Hilfszeile oben, Suchnote und vollständiges Griffbrett nebeneinander. */
-#game-workspace { display:none; }
-#scale-reference { display:none; }
-body.game-active { overflow:hidden; }
-body.game-active main { max-width:100vw; height:100dvh; padding:4px 8px; display:flex; flex-direction:column; gap:4px; }
-body.game-active header,body.game-active .subtitle { display:none; }
-body.game-active .game-panel { flex:0 0 auto; margin:0; padding:4px 10px; }
-body.game-active .game-panel h2 { font-size:1rem; margin:0!important; }
-body.game-active .game-top { gap:4px; }
-body.game-active .game-metric strong { font-size:1.4rem; }
-body.game-active .game-metric small { font-size:.7rem; }
-body.game-active #game-stars { font-size:1.25rem; margin:0; }
-body.game-active #game-progress { height:5px; display:block; }
-body.game-active .game-actions { margin:3px 0 0; }
-body.game-active .game-actions button { padding:5px 12px; }
-body.game-active #scale-reference { display:block; flex:0 0 auto; padding:2px 6px; background:white; border-radius:10px; }
-body.game-active #scale-reference h2 { font-size:.85rem; margin:0; }
-#scale-guide { display:block; width:100%; height:clamp(80px,16dvh,135px); }
-body.game-active #game-workspace { display:grid; grid-template-columns:minmax(160px, 34%) minmax(0,1fr); gap:8px; flex:1 1 auto; min-height:0; }
-body.game-active #game-workspace .panel { margin:0; padding:4px; min-height:0; }
-body.game-active #game-workspace .notation-wrap { display:flex; flex-direction:column; justify-content:center; }
-body.game-active #staff { width:100%; height:auto; max-height:100%; }
-body.game-active #game-workspace .board-container { display:flex; justify-content:center; align-items:stretch; overflow:hidden; }
-body.game-active #fingerboard { width:100%; height:100%; max-width:100%; }
-body.game-active #feedback { display:none; }
-@media (orientation:portrait) {
- body.game-active #game-workspace { grid-template-columns:minmax(125px,32%) minmax(0,1fr); }
- body.game-active #scale-guide { height:clamp(75px,13dvh,110px); }
-}
-
-/* Version 0.7: Hochformat als primäre Spielansicht auf 10-Zoll-iPads. */
-body.game-active { margin:0; }
-body.game-active main { box-sizing:border-box; height:100dvh; height:100svh; padding:env(safe-area-inset-top, 4px) 8px env(safe-area-inset-bottom, 4px); gap:3px; overflow:hidden; }
-body.game-active .game-panel { padding:3px 8px; border-radius:8px; }
-body.game-active .game-panel h2 { font-size:.95rem; line-height:1.1; }
-body.game-active .game-top { display:grid; grid-template-columns:repeat(3,1fr); }
-body.game-active .game-metric strong { font-size:1.25rem; line-height:1.1; }
-body.game-active .game-metric small { font-size:.65rem; }
-body.game-active #game-stars { font-size:1rem; line-height:1; }
-body.game-active .game-actions { margin-top:2px; }
-body.game-active .game-actions button { min-height:30px; padding:3px 10px; font-size:.85rem; }
-body.game-active #scale-reference { padding:2px 6px; }
-body.game-active #scale-guide { height:clamp(80px, 12svh, 112px); }
-body.game-active #game-workspace { grid-template-columns:minmax(145px,35%) minmax(0,65%); gap:5px; min-height:0; }
-body.game-active #game-workspace .panel { overflow:hidden; }
-body.game-active #game-workspace .notation-wrap { align-self:stretch; }
-body.game-active #game-workspace .board-container { align-self:stretch; }
-body.game-active #fingerboard { display:block; height:100%; width:100%; object-fit:contain; }
-body.game-active #staff { display:block; width:100%; height:auto; }
-body.game-active #game-workspace .hint { display:none; }
-@media (orientation:landscape) { body.game-active #game-workspace { grid-template-columns:minmax(145px,35%) minmax(0,65%); } }
 </style>
 </head>
 <body>
 <main class="app">
-    <h1>🎻 Cello-Trainer <span class="version">Version 0.7</span></h1>
+    <h1>🎻 Cello-Trainer <span class="version">Version 0.2</span></h1>
     <p class="subtitle">Griffbrett, Bassschlüssel und Notenlese-Übung</p>
 
     <section class="panel" aria-label="Bedienung">
@@ -323,34 +234,6 @@ body.game-active #game-workspace .hint { display:none; }
         </div>
     </section>
 
-
-    <section class="panel game-panel" aria-label="60-Sekunden-Spiel">
-        <h2 style="margin:0 0 10px;text-align:center">🏆 Noten-Sprint · 60 Sekunden</h2>
-        <div id="game-setup" class="game-setup">
-          <label for="game-scale">1. Tonleiter</label><select id="game-scale"></select>
-          <label for="game-level">2. Schwierigkeit</label>
-          <select id="game-level">
-            <option value="1">1 · D-Saite bis D auf A-Saite (1 Oktave)</option>
-            <option value="2">2 · Tiefe C-Saite bis D auf A-Saite</option>
-            <option value="3">3 · Tiefe C-Saite bis hohes A</option>
-          </select>
-        </div>
-        <div class="game-top">
-            <div class="game-metric"><strong id="game-time">60</strong><small>Sekunden</small></div>
-            <div class="game-metric"><strong id="game-score">0</strong><small>richtige Noten</small></div>
-            <div class="game-metric"><strong id="game-best">0</strong><small>Highscore (Auswahl)</small></div>
-        </div>
-        <div id="game-stars" aria-label="Sterne"><span>★</span><span>★</span><span>★</span></div>
-        <progress id="game-progress" max="60" value="60" aria-label="Verbleibende Zeit"></progress>
-        <div class="button-row game-actions">
-            <button id="game-start" class="primary" type="button">▶ Spiel starten</button>
-            <button id="game-stop" class="danger" type="button" disabled>Spiel beenden</button>
-        </div>
-        <div id="game-result" role="status" aria-live="polite">5 Noten = ★ · 10 = ★★ · 15 = ★★★</div>
-        <p class="hint">Im Sprint verschwinden die Notennamen auf dem Griffbrett. Richtige Antworten bringen sofort die nächste Note.</p>
-    </section>
-    <section id="scale-reference" aria-label="Tonleiter-Hilfe"><h2 id="scale-guide-title">Tonleiter-Hilfe</h2><svg id="scale-guide" viewBox="0 0 760 135" role="img" aria-label="Tonleiter mit Notennamen"></svg></section>
-    <div id="game-workspace"></div>
     <section class="panel notation-wrap" aria-label="Notensystem">
         <svg id="staff" viewBox="0 0 360 280" role="img" aria-labelledby="staff-title staff-desc">
             <title id="staff-title">Notensystem im Bassschlüssel</title>
@@ -389,14 +272,7 @@ body.game-active #game-workspace .hint { display:none; }
             </g>
             <g id="notes"></g>
         </svg>
-        <p class="hint">Es zählt die genaue Tonhöhe: Jede Position derselben Note ist richtig. Im Sprint sind nur die Lagen 3–5 sichtbar. Bedienung per Touch, Maus oder Tastatur.</p>
-    </section>
-
-    <section id="history-panel" class="panel" aria-label="Spielverlauf">
-        <h2>📋 Spielverlauf</h2>
-        <p class="hint" style="text-align:left">Alle gestarteten Spiele werden auf diesem Gerät gespeichert, auch abgebrochene. Die Liste bleibt nach dem Schließen erhalten.</p>
-        <div class="history-scroll"><table id="history-list"><thead><tr><th>Datum &amp; Uhrzeit</th><th>Tonleiter</th><th>Stufe</th><th>Noten</th><th>Sterne</th><th>Status</th></tr></thead><tbody id="history-body"></tbody></table></div>
-        <p id="history-empty" class="hint">Noch keine Spiele gespielt.</p>
+        <p class="hint">Im Übungsmodus zählt die Tonhöhe: Jede sichtbare Position derselben Note ist eine richtige Antwort. Bedienung per Touch, Maus oder Tastatur.</p>
     </section>
 </main>
 
@@ -441,8 +317,7 @@ const state = {
     hintLevel: 0,
     correct: 0,
     attempts: 0,
-    streak: 0,
-    game: null
+    streak: 0
 };
 
 const notesGroup = document.getElementById("notes");
@@ -657,22 +532,6 @@ function updateStats() {
 }
 
 function handleNoteSelection(group) {
-    if (state.mode === "game") {
-        if (group.classList.contains("game-disabled")) return;
-        if (!state.game || Date.now() >= state.game.deadline) { finishGame("beendet"); return; }
-        const midi = Number(group.dataset.midi);
-        if (midi === state.targetMidi) {
-            state.game.score += 1;
-            updateGameDisplay();
-            nextGameNote();
-        } else {
-            state.game.misses += 1;
-            const circle = circleForGroup(group);
-            circle.classList.add("wrong");
-            window.setTimeout(() => circle.classList.remove("wrong"), 300);
-        }
-        return;
-    }
     const midi = Number(group.dataset.midi);
     const circle = circleForGroup(group);
 
@@ -706,7 +565,6 @@ function handleNoteSelection(group) {
 }
 
 function highlightPitchClass(pc) {
-    if (state.mode === "game") return;
     state.mode = "browse";
     state.targetMidi = null;
     hintButton.disabled = true;
@@ -753,7 +611,6 @@ function buildScaleButtons() {
 }
 
 function setScale(name) {
-    if (state.mode === "game") return;
     if (!SCALES[name]) return;
     state.currentScale = name;
     state.mode = "browse";
@@ -789,7 +646,6 @@ function pickTarget() {
 }
 
 function startExercise() {
-    if (state.mode === "game") return;
     const target = pickTarget();
     if (target === null) {
         setFeedback("Für diese Tonleiter wurden keine passenden Übungstöne gefunden.", "error");
@@ -819,7 +675,6 @@ function showHint() {
 }
 
 function resetAll() {
-    if (state.mode === "game") return;
     state.mode = "browse";
     state.targetMidi = null;
     state.previousTargetMidi = null;
@@ -834,199 +689,6 @@ function resetAll() {
     hintButton.disabled = true;
     setFeedback("Zurückgesetzt. Wähle eine Tonleiter, erkunde das Griffbrett oder starte eine Aufgabe.");
 }
-
-
-// Der Verlauf wird nur lokal im Browser gespeichert, nicht auf GitHub hochgeladen.
-const GAME_STORAGE = "cello-trainer-game-history-v03";
-const GAME_SECONDS = 60;
-// MIDI-Grenzen; das tiefe C des Cellos ist MIDI 36.
-const GAME_LEVELS = {1:{min:50,max:62},2:{min:36,max:62},3:{min:36,max:69}};
-const gameScaleSelect = document.getElementById("game-scale");
-Object.keys(SCALES).forEach(name => { const option = document.createElement("option"); option.value=name; option.textContent=name; gameScaleSelect.appendChild(option); });
-gameScaleSelect.value=state.currentScale;
-
-let gameInterval = null;
-function readHistory() {
-    try {
-        const value = JSON.parse(localStorage.getItem(GAME_STORAGE) || "[]");
-        return Array.isArray(value) ? value : [];
-    } catch (_) { return []; }
-}
-function saveHistory(history) {
-    try { localStorage.setItem(GAME_STORAGE, JSON.stringify(history)); return true; }
-    catch (_) { return false; }
-}
-function starsFor(score) { return score >= 15 ? 3 : score >= 10 ? 2 : score >= 5 ? 1 : 0; }
-function formatDate(iso) { return new Date(iso).toLocaleString("de-CH", {day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}); }
-function bestScore() { return readHistory().reduce((best, g) => Math.max(best, Number(g.score) || 0), 0); }
-function renderHistory() {
-    const history = readHistory();
-    const tbody = document.getElementById("history-body");
-    tbody.replaceChildren();
-    document.getElementById("history-empty").hidden = history.length > 0;
-    const selectedScale=gameScaleSelect.value, selectedLevel=Number(document.getElementById("game-level").value);
-    const relevant=history.filter(g=>g.scale===selectedScale && g.level===selectedLevel);
-    document.getElementById("game-best").textContent = String(relevant.reduce((best,g)=>Math.max(best,Number(g.score)||0),0));
-    history.slice().reverse().forEach(entry => {
-        const tr = document.createElement("tr");
-        [formatDate(entry.started), entry.scale, String(entry.level || "–"), String(entry.score), "★".repeat(starsFor(entry.score)) || "–", entry.status].forEach(text => {
-            const td = document.createElement("td"); td.textContent = text; tr.appendChild(td);
-        });
-        tbody.appendChild(tr);
-    });
-}
-function updateGameDisplay() {
-    const g = state.game;
-    const score = g ? g.score : 0;
-    document.getElementById("game-score").textContent = String(score);
-    const stars = document.querySelectorAll("#game-stars span");
-    stars.forEach((star, i) => star.classList.toggle("earned", i < starsFor(score)));
-    if (g) {
-        const remaining = Math.max(0, (g.deadline - Date.now()) / 1000);
-        document.getElementById("game-time").textContent = String(Math.ceil(remaining));
-        document.getElementById("game-progress").value = remaining;
-    }
-}
-function nextGameNote() {
-    const targets = gameCandidates();
-    const pool = targets.filter(m => m !== state.previousTargetMidi);
-    const choices = pool.length ? pool : targets;
-    const target = choices[Math.floor(Math.random()*choices.length)] ?? null;
-    if (target === null) { finishGame("beendet"); return; }
-    state.targetMidi = target;
-    state.previousTargetMidi = target;
-    clearBoardMarks();
-    showNoteOnStaff(target, false);
-}
-function persistGame(status) {
-    if (!state.game) return;
-    const history = readHistory();
-    const entry = history.find(e => e.id === state.game.id);
-    if (entry) {
-        entry.score = state.game.score;
-        entry.misses = state.game.misses;
-        entry.status = status;
-        entry.ended = new Date().toISOString();
-        saveHistory(history);
-    }
-}
-function finishGame(status = "beendet") {
-    if (!state.game) return;
-    clearInterval(gameInterval); gameInterval = null;
-    const score = state.game.score;
-    persistGame(status);
-    state.game = null;
-    state.mode = "browse";
-    state.targetMidi = null;
-    document.body.classList.remove("game-active");
-    placeGameWorkspace(false);
-    document.querySelectorAll(".game-disabled").forEach(group=>group.classList.remove("game-disabled"));
-    document.getElementById("fingerboard").setAttribute("viewBox", "0 0 700 1120");
-    document.getElementById("game-start").disabled = false;
-    document.getElementById("game-stop").disabled = true;
-    document.getElementById("game-time").textContent = "0";
-    document.getElementById("game-progress").value = 0;
-    document.getElementById("game-result").textContent = `${score} richtige Noten · ${"★".repeat(starsFor(score)) || "noch kein Stern"} · ${status}`;
-    clearBoardMarks();
-    clearStaff();
-    setFeedback("Spiel beendet. Du kannst weiter üben oder einen neuen Sprint starten.");
-    renderHistory();
-}
-function tickGame() {
-    if (!state.game) return;
-    updateGameDisplay();
-    if (Date.now() >= state.game.deadline) finishGame("beendet");
-}
-function gameCandidates() {
-    const range=GAME_LEVELS[Number(document.getElementById("game-level").value)];
-    const allowed=new Set(SCALES[gameScaleSelect.value].pcs);
-    const notes=new Set();
-    STRINGS.forEach(string => {for(let step=0;step<=12;step++) {
-        const midi=string.midi+step;
-        if(midi>=range.min && midi<=range.max && allowed.has(pitchClass(midi))) notes.add(midi);
-    }});
-    return [...notes];
-}
-
-// Die beiden bestehenden SVG-Ansichten werden im Spiel in einen gemeinsamen Bereich versetzt.
-const workspace=document.getElementById("game-workspace");
-const staffPanel=document.querySelector('section[aria-label="Notensystem"]');
-const boardPanel=document.querySelector('section[aria-label="Cello-Griffbrett"]');
-const staffHome=document.createComment("staff-home"), boardHome=document.createComment("board-home");
-staffPanel.before(staffHome);boardPanel.before(boardHome);
-function placeGameWorkspace(active) {
-    if(active) { workspace.append(staffPanel,boardPanel); }
-    else { staffHome.after(staffPanel);boardHome.after(boardPanel); }
-}
-function renderScaleGuide() {
-    const svg=document.getElementById("scale-guide");svg.replaceChildren();
-    const scale=SCALES[gameScaleSelect.value];
-    document.getElementById("scale-guide-title").textContent="Tonleiter-Hilfe · "+gameScaleSelect.value;
-    const make=(tag,attrs,text)=>{const n=document.createElementNS(SVG_NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(text!==undefined)n.textContent=text;svg.appendChild(n);return n;};
-    // Fünf Linien des Bassschlüssels, Noten E2 bis A3.
-    for(let i=0;i<5;i++)make("line",{x1:35,x2:750,y1:36+i*12,y2:36+i*12,stroke:"#566",'stroke-width':1.5});
-    make("text",{x:2,y:76,'font-size':43},"𝄢");
-    const root=scale.pcs[0];let first=48;while(pitchClass(first)!==root)first++;
-    const pitches=[first];for(let i=1;i<8;i++){let midi=pitches[i-1]+1;while(pitchClass(midi)!==scale.pcs[i%7])midi++;pitches.push(midi);}
-    const letters=["C","D","E","F","G","A","H"];
-    const diatonic=midi=>{const pc=pitchClass(midi);const letter=(scale.names && scale.names[pc]) || pitchName(pc);const l=String(letter).replace(/^[^A-H]*/,"").charAt(0);return (Math.floor(midi/12)-1)*7+Math.max(0,letters.indexOf(l));};
-    const ref=diatonic(43); // G2 = unterste Bassschlüssel-Linie
-    pitches.forEach((midi,i)=>{
-       const x=100+i*87,y=84-(diatonic(midi)-ref)*6;
-       for(let ly=96;ly<=y;ly+=12)make("line",{x1:x-14,x2:x+14,y1:ly,y2:ly,stroke:"#444"});
-       for(let ly=24;ly>=y;ly-=12)make("line",{x1:x-14,x2:x+14,y1:ly,y2:ly,stroke:"#444"});
-       make("ellipse",{cx:x,cy:y,rx:9,ry:6,fill:"#202b27",transform:`rotate(-17 ${x} ${y})`});
-       const acc=accidentalFor(midi);
-       if(acc)make("text",{x:x-23,y:y+6,'font-size':19},acc);
-       make("text",{x,y:126,'text-anchor':"middle",'font-size':18,'font-weight':700},pitchName(pitchClass(midi)));
-    });
-}
-
-function startGame() {
-    if (state.game) return;
-    if (!gameCandidates().length) return;
-    setScale(gameScaleSelect.value);
-    const level=Number(document.getElementById("game-level").value);
-    const range=GAME_LEVELS[level];
-    const started = new Date();
-    const id = `${started.getTime()}-${Math.random().toString(36).slice(2)}`;
-    const entry = {id, started:started.toISOString(), scale:state.currentScale, level, score:0, misses:0, status:"gestartet"};
-    const history = readHistory();
-    history.push(entry);
-    const stored = saveHistory(history);
-    state.game = {id, level, score:0, misses:0, deadline:Date.now() + GAME_SECONDS * 1000};
-    state.mode = "game";
-    state.previousTargetMidi = null;
-    document.body.classList.add("game-active");
-    placeGameWorkspace(true);
-    renderScaleGuide();
-    document.getElementById("fingerboard").setAttribute("viewBox", "0 0 700 1120");
-    document.querySelectorAll(".note-position").forEach(group => {
-        const midi=Number(group.dataset.midi), step=Number(group.dataset.semitones);
-        group.classList.toggle("game-disabled",step>12 || midi<range.min || midi>range.max || !SCALES[gameScaleSelect.value].pcs.includes(pitchClass(midi)));
-    });
-    document.getElementById("game-start").disabled = true;
-    document.getElementById("game-stop").disabled = false;
-    document.getElementById("game-result").textContent = stored ? "Los geht’s!" : "Achtung: Verlauf kann auf diesem Gerät nicht gespeichert werden.";
-    setFeedback("Tippe so schnell wie möglich auf die richtige Position!");
-    updateGameDisplay();
-    nextGameNote();
-    gameInterval = window.setInterval(tickGame, 100);
-    document.querySelector(".game-panel").scrollIntoView({block:"start",behavior:"instant"});
-}
-function recoverUnfinishedGames() {
-    const history = readHistory();
-    let changed = false;
-    history.forEach(entry => { if (entry.status === "gestartet") { entry.status = "unterbrochen"; changed = true; } });
-    if (changed) saveHistory(history);
-}
-gameScaleSelect.addEventListener("change",()=>{renderHistory();renderScaleGuide();});
-document.getElementById("game-level").addEventListener("change",renderHistory);
-document.getElementById("game-start").addEventListener("click", startGame);
-document.getElementById("game-stop").addEventListener("click", () => finishGame("abgebrochen"));
-document.addEventListener("visibilitychange", () => { if (!document.hidden) tickGame(); });
-recoverUnfinishedGames();
-renderHistory();
 
 exerciseButton.addEventListener("click", startExercise);
 hintButton.addEventListener("click", showHint);
