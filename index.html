@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#355c4d">
+<title>Cello-Trainer 0.7</title>
+<style>
+:root {
+    --green: #2f7d5b;
+    --green-light: #dff2e8;
+    --yellow: #ffd45c;
+    --red: #c53b3b;
+    --red-light: #fde7e7;
+    --ink: #202723;
+    --muted: #66706b;
+    --panel: #ffffff;
+    --background: #eef2ef;
+    --focus: #155eef;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--background);
+    color: var(--ink);
+}
+
+.app {
+    width: min(100%, 900px);
+    margin: 0 auto;
+}
+
+h1 {
+    margin: 8px 0 0;
+    text-align: center;
+    font-size: clamp(1.7rem, 5vw, 2.4rem);
+}
+
+.subtitle {
+    margin: 6px 0 18px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.version {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #dbe6e0;
+    font-size: 0.78em;
+    vertical-align: middle;
+}
+
+.panel {
+    margin: 14px 0;
+    padding: clamp(12px, 3vw, 18px);
+    border-radius: 16px;
+    background: var(--panel);
+    box-shadow: 0 3px 14px rgba(25, 45, 35, 0.09);
+}
+
+.control-section + .control-section {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #dfe6e2;
+}
+
+.control-title {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 750;
+}
+
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+button {
+    min-width: 48px;
+    min-height: 46px;
+    padding: 10px 15px;
+    border: 1px solid #cad4ce;
+    border-radius: 11px;
+    background: #f3f5f4;
+    color: var(--ink);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 650;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+button:hover { background: #e5ebe8; }
+button:active { transform: scale(0.98); }
+button[aria-pressed="true"], button.primary {
+    border-color: var(--green);
+    background: var(--green);
+    color: white;
+}
+button.secondary { background: #fff8dd; border-color: #d8bd51; }
+button.danger { color: #8e2525; }
+button:focus-visible, [role="button"]:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
+.status-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.stat {
+    padding: 8px;
+    border-radius: 10px;
+    background: #f1f5f2;
+    text-align: center;
+}
+.stat strong { display: block; font-size: 1.2rem; }
+.stat span { color: var(--muted); font-size: 0.82rem; }
+
+.feedback {
+    min-height: 3.2em;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #f3f5f4;
+    text-align: center;
+    font-size: 1.05rem;
+    line-height: 1.45;
+}
+.feedback.success { background: var(--green-light); color: #17553b; }
+.feedback.error { background: var(--red-light); color: #8b2222; }
+
+.notation-wrap { text-align: center; }
+#staff {
+    display: block;
+    width: min(100%, 430px);
+    height: auto;
+    margin: 0 auto;
+    overflow: visible;
+}
+.staff-label { font-size: 14px; fill: var(--muted); }
+
+.board-container {
+    overflow-x: hidden;
+    text-align: center;
+}
+#fingerboard {
+    display: block;
+    width: min(100%, 700px);
+    height: auto;
+    margin: 0 auto;
+}
+
+.lage-label { font-size: 18px; font-weight: 700; }
+.string-label { font-size: 22px; font-weight: 750; }
+.note-text { font-size: 12px; pointer-events: none; user-select: none; }
+.note-hit { fill: transparent; cursor: pointer; }
+.note-circle {
+    fill: white;
+    stroke: #303733;
+    stroke-width: 1.5;
+    pointer-events: none;
+    transition: fill 0.15s, opacity 0.15s;
+}
+.note-circle.out-of-scale { fill: #cbd1ce; opacity: 0.42; }
+.note-circle.selected { fill: #62bb83; stroke-width: 3; }
+.note-circle.highlight { fill: var(--yellow); stroke-width: 3; opacity: 1; }
+.note-circle.wrong { fill: #eb7777; stroke: #8b2222; stroke-width: 3; opacity: 1; }
+.note-position { cursor: pointer; }
+
+.hint {
+    margin: 10px auto 0;
+    max-width: 680px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    body { padding-left: 8px; padding-right: 8px; }
+    .panel { border-radius: 12px; }
+    button { flex: 1 1 auto; padding: 10px 11px; }
+    .pitch-button { flex: 0 1 58px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}
+
+/* Spielmodus: Aufgaben und Griffbrett bleiben gleichzeitig sichtbar. */
+.game-panel { border: 2px solid #b6d8c3; background: #f8fffa; }
+.game-top { display:flex; align-items:center; justify-content:space-around; flex-wrap:wrap; gap:12px; }
+.game-metric { text-align:center; min-width:100px; }
+.game-metric strong { display:block; font-size:clamp(1.8rem,5vw,2.8rem); font-variant-numeric:tabular-nums; }
+.game-metric small { color:var(--muted); }
+#game-stars { font-size:2rem; letter-spacing:3px; text-align:center; color:#aeb5b0; margin:8px 0; }
+#game-stars .earned { color:#e0a600; }
+#game-progress { width:100%; height:12px; accent-color:var(--green); }
+.game-actions { margin-top:12px; }
+#game-result { text-align:center; font-weight:700; margin-top:10px; }
+#history-list { width:100%; border-collapse:collapse; font-size:.92rem; }
+#history-list th,#history-list td { padding:9px 6px; text-align:left; border-bottom:1px solid #e2e9e4; }
+#history-list th { color:var(--muted); }
+.history-scroll { overflow-x:auto; }
+#history-list td:nth-child(3) { white-space:nowrap; }
+body.game-active section[aria-label="Bedienung"] { display:none; }
+body.game-active #exercise-button,body.game-active #hint-button { display:none; }
+body.game-active .notation-wrap { padding:4px; margin:5px 0; }
+body.game-active #staff { width:min(100%,310px); }
+body.game-active .board-container { margin-top:5px; padding:6px; }
+body.game-active #fingerboard { width:min(100%,590px); }
+body.game-active .note-text { visibility:hidden; }
+body.game-active .note-circle.out-of-scale { opacity:.85; fill:white; }
+body.game-active .hint { display:none; }
+body.game-active #history-panel,body.game-active #game-setup { display:none; }
+.game-setup { display:grid; grid-template-columns: 1fr; gap:6px; margin:8px 0 14px; }
+.game-setup label { font-weight:700; }
+.game-setup select { font:inherit; padding:12px; border:1px solid #aabcb1; border-radius:10px; width:100%; background:white; }
+body.game-active .note-position.game-disabled { pointer-events:none; opacity:.16; }
+body.game-active .note-position.game-disabled .note-circle { fill:#aaa; }
+
+body.game-active .subtitle { display:none; }
+body.game-active h1 { font-size:1.25rem; margin:0; }
+body.game-active .game-panel { margin:6px 0; padding:8px 12px; }
+body.game-active #game-result { display:none; }
+
+/* iPad-Spielansicht: Hilfszeile oben, Suchnote und vollständiges Griffbrett nebeneinander. */
+#game-workspace { display:none; }
+#scale-reference { display:none; }
+body.game-active { overflow:hidden; }
+body.game-active main { max-width:100vw; height:100dvh; padding:4px 8px; display:flex; flex-direction:column; gap:4px; }
+body.game-active header,body.game-active .subtitle { display:none; }
+body.game-active .game-panel { flex:0 0 auto; margin:0; padding:4px 10px; }
+body.game-active .game-panel h2 { font-size:1rem; margin:0!important; }
+body.game-active .game-top { gap:4px; }
+body.game-active .game-metric strong { font-size:1.4rem; }
+body.game-active .game-metric small { font-size:.7rem; }
+body.game-active #game-stars { font-size:1.25rem; margin:0; }
+body.game-active #game-progress { height:5px; display:block; }
+body.game-active .game-actions { margin:3px 0 0; }
+body.game-active .game-actions button { padding:5px 12px; }
+body.game-active #scale-reference { display:block; flex:0 0 auto; padding:2px 6px; background:white; border-radius:10px; }
+body.game-active #scale-reference h2 { font-size:.85rem; margin:0; }
+#scale-guide { display:block; width:100%; height:clamp(80px,16dvh,135px); }
+body.game-active #game-workspace { display:grid; grid-template-columns:minmax(160px, 34%) minmax(0,1fr); gap:8px; flex:1 1 auto; min-height:0; }
+body.game-active #game-workspace .panel { margin:0; padding:4px; min-height:0; }
+body.game-active #game-workspace .notation-wrap { display:flex; flex-direction:column; justify-content:center; }
+body.game-active #staff { width:100%; height:auto; max-height:100%; }
+body.game-active #game-workspace .board-container { display:flex; justify-content:center; align-items:stretch; overflow:hidden; }
+body.game-active #fingerboard { width:100%; height:100%; max-width:100%; }
+body.game-active #feedback { display:none; }
+@media (orientation:portrait) {
+ body.game-active #game-workspace { grid-template-columns:minmax(125px,32%) minmax(0,1fr); }
+ body.game-active #scale-guide { height:clamp(75px,13dvh,110px); }
+}
+
+/* Version 0.7: Hochformat als primäre Spielansicht auf 10-Zoll-iPads. */
+body.game-active { margin:0; }
+body.game-active main { box-sizing:border-box; height:100dvh; height:100svh; padding:env(safe-area-inset-top, 4px) 8px env(safe-area-inset-bottom, 4px); gap:3px; overflow:hidden; }
+body.game-active .game-panel { padding:3px 8px; border-radius:8px; }
+body.game-active .game-panel h2 { font-size:.95rem; line-height:1.1; }
+body.game-active .game-top { display:grid; grid-template-columns:repeat(3,1fr); }
+body.game-active .game-metric strong { font-size:1.25rem; line-height:1.1; }
+body.game-active .game-metric small { font-size:.65rem; }
+body.game-active #game-stars { font-size:1rem; line-height:1; }
+body.game-active .game-actions { margin-top:2px; }
+body.game-active .game-actions button { min-height:30px; padding:3px 10px; font-size:.85rem; }
+body.game-active #scale-reference { padding:2px 6px; }
+body.game-active #scale-guide { height:clamp(80px, 12svh, 112px); }
+body.game-active #game-workspace { grid-template-columns:minmax(145px,35%) minmax(0,65%); gap:5px; min-height:0; }
+body.game-active #game-workspace .panel { overflow:hidden; }
+body.game-active #game-workspace .notation-wrap { align-self:stretch; }
+body.game-active #game-workspace .board-container { align-self:stretch; }
+body.game-active #fingerboard { display:block; height:100%; width:100%; object-fit:contain; }
+body.game-active #staff { display:block; width:100%; height:auto; }
+body.game-active #game-workspace .hint { display:none; }
+@media (orientation:landscape) { body.game-active #game-workspace { grid-template-columns:minmax(145px,35%) minmax(0,65%); } }
+</style>
+</head>
+<body>
+<main class="app">
+    <h1>🎻 Cello-Trainer <span class="version">Version 0.7</span></h1>
+    <p class="subtitle">Griffbrett, Bassschlüssel und Notenlese-Übung</p>
+
+    <section class="panel" aria-label="Bedienung">
+        <div class="control-section">
+            <span class="control-title">Ton auf dem Griffbrett hervorheben</span>
+            <div id="pitch-buttons" class="button-row" aria-label="Tonauswahl"></div>
+        </div>
+
+        <div class="control-section">
+            <span class="control-title">Tonleiter auswählen</span>
+            <div id="scale-buttons" class="button-row" aria-label="Tonleiterauswahl"></div>
+        </div>
+
+        <div class="control-section">
+            <span class="control-title">Notenlese-Übung · Lage 3–5</span>
+            <div class="button-row">
+                <button id="exercise-button" class="primary" type="button">Neue Aufgabe</button>
+                <button id="hint-button" class="secondary" type="button" disabled>Hinweis</button>
+                <button id="reset-button" class="danger" type="button">Alles zurücksetzen</button>
+            </div>
+            <div class="status-grid" aria-label="Übungsstatistik">
+                <div class="stat"><strong id="correct-count">0</strong><span>richtig</span></div>
+                <div class="stat"><strong id="attempt-count">0</strong><span>Versuche</span></div>
+                <div class="stat"><strong id="streak-count">0</strong><span>Serie</span></div>
+            </div>
+            <div id="feedback" class="feedback" role="status" aria-live="polite">
+                Wähle eine Tonleiter, erkunde das Griffbrett oder starte eine Aufgabe.
+            </div>
+        </div>
+    </section>
+
+
+    <section class="panel game-panel" aria-label="60-Sekunden-Spiel">
+        <h2 style="margin:0 0 10px;text-align:center">🏆 Noten-Sprint · 60 Sekunden</h2>
+        <div id="game-setup" class="game-setup">
+          <label for="game-scale">1. Tonleiter</label><select id="game-scale"></select>
+          <label for="game-level">2. Schwierigkeit</label>
+          <select id="game-level">
+            <option value="1">1 · D-Saite bis D auf A-Saite (1 Oktave)</option>
+            <option value="2">2 · Tiefe C-Saite bis D auf A-Saite</option>
+            <option value="3">3 · Tiefe C-Saite bis hohes A</option>
+          </select>
+        </div>
+        <div class="game-top">
+            <div class="game-metric"><strong id="game-time">60</strong><small>Sekunden</small></div>
+            <div class="game-metric"><strong id="game-score">0</strong><small>richtige Noten</small></div>
+            <div class="game-metric"><strong id="game-best">0</strong><small>Highscore (Auswahl)</small></div>
+        </div>
+        <div id="game-stars" aria-label="Sterne"><span>★</span><span>★</span><span>★</span></div>
+        <progress id="game-progress" max="60" value="60" aria-label="Verbleibende Zeit"></progress>
+        <div class="button-row game-actions">
+            <button id="game-start" class="primary" type="button">▶ Spiel starten</button>
+            <button id="game-stop" class="danger" type="button" disabled>Spiel beenden</button>
+        </div>
+        <div id="game-result" role="status" aria-live="polite">5 Noten = ★ · 10 = ★★ · 15 = ★★★</div>
+        <p class="hint">Im Sprint verschwinden die Notennamen auf dem Griffbrett. Richtige Antworten bringen sofort die nächste Note.</p>
+    </section>
+    <section id="scale-reference" aria-label="Tonleiter-Hilfe"><h2 id="scale-guide-title">Tonleiter-Hilfe</h2><svg id="scale-guide" viewBox="0 0 760 135" role="img" aria-label="Tonleiter mit Notennamen"></svg></section>
+    <div id="game-workspace"></div>
+    <section class="panel notation-wrap" aria-label="Notensystem">
+        <svg id="staff" viewBox="0 0 360 280" role="img" aria-labelledby="staff-title staff-desc">
+            <title id="staff-title">Notensystem im Bassschlüssel</title>
+            <desc id="staff-desc">Hier wird die ausgewählte oder gesuchte Cellonote angezeigt.</desc>
+            <text x="35" y="188" font-size="72" aria-hidden="true">𝄢</text>
+            <g aria-hidden="true">
+                <line x1="85" y1="140" x2="330" y2="140" stroke="black" stroke-width="2"/>
+                <line x1="85" y1="155" x2="330" y2="155" stroke="black" stroke-width="2"/>
+                <line x1="85" y1="170" x2="330" y2="170" stroke="black" stroke-width="2"/>
+                <line x1="85" y1="185" x2="330" y2="185" stroke="black" stroke-width="2"/>
+                <line x1="85" y1="200" x2="330" y2="200" stroke="black" stroke-width="2"/>
+            </g>
+            <g id="ledger-lines" aria-hidden="true"></g>
+            <text id="accidental" x="190" y="176" text-anchor="middle" font-size="27" visibility="hidden" aria-hidden="true"></text>
+            <ellipse id="notehead" cx="216" cy="170" rx="10" ry="7" fill="black" transform="rotate(-18 216 170)" visibility="hidden" aria-hidden="true"/>
+            <line id="stem" x1="225" y1="170" x2="225" y2="125" stroke="black" stroke-width="2.5" visibility="hidden" aria-hidden="true"/>
+            <text id="staff-caption" class="staff-label" x="180" y="265" text-anchor="middle">Noch keine Note ausgewählt</text>
+        </svg>
+    </section>
+
+    <section class="panel board-container" aria-label="Cello-Griffbrett">
+        <svg id="fingerboard" viewBox="0 0 700 1120" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Cello-Griffbrett mit den Saiten C, G, D und A">
+            <g id="lage-layer" aria-hidden="true"></g>
+            <line x1="120" y1="90" x2="580" y2="90" stroke="black" stroke-width="7" aria-hidden="true"/>
+            <line x1="120" y1="1000" x2="580" y2="1000" stroke="black" stroke-width="7" aria-hidden="true"/>
+            <text x="594" y="1008" class="lage-label" aria-hidden="true">Flageolett</text>
+            <g aria-hidden="true">
+                <line x1="180" y1="90" x2="180" y2="1000" stroke="#222" stroke-width="5"/>
+                <line x1="300" y1="90" x2="300" y2="1000" stroke="#222" stroke-width="5"/>
+                <line x1="420" y1="90" x2="420" y2="1000" stroke="#222" stroke-width="5"/>
+                <line x1="540" y1="90" x2="540" y2="1000" stroke="#222" stroke-width="5"/>
+                <text x="180" y="55" text-anchor="middle" class="string-label">C</text>
+                <text x="300" y="55" text-anchor="middle" class="string-label">G</text>
+                <text x="420" y="55" text-anchor="middle" class="string-label">D</text>
+                <text x="540" y="55" text-anchor="middle" class="string-label">A</text>
+            </g>
+            <g id="notes"></g>
+        </svg>
+        <p class="hint">Es zählt die genaue Tonhöhe: Jede Position derselben Note ist richtig. Im Sprint sind nur die Lagen 3–5 sichtbar. Bedienung per Touch, Maus oder Tastatur.</p>
+    </section>
+
+    <section id="history-panel" class="panel" aria-label="Spielverlauf">
+        <h2>📋 Spielverlauf</h2>
+        <p class="hint" style="text-align:left">Alle gestarteten Spiele werden auf diesem Gerät gespeichert, auch abgebrochene. Die Liste bleibt nach dem Schließen erhalten.</p>
+        <div class="history-scroll"><table id="history-list"><thead><tr><th>Datum &amp; Uhrzeit</th><th>Tonleiter</th><th>Stufe</th><th>Noten</th><th>Sterne</th><th>Status</th></tr></thead><tbody id="history-body"></tbody></table></div>
+        <p id="history-empty" class="hint">Noch keine Spiele gespielt.</p>
+    </section>
+</main>
+
+<script>
+"use strict";
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const MAX_SEMITONES = 18;
+const EXERCISE_MIN_SEMITONES = 7;
+const EXERCISE_MAX_SEMITONES = 12;
+
+const STRINGS = [
+    { name: "C", midi: 36, x: 180 },
+    { name: "G", midi: 43, x: 300 },
+    { name: "D", midi: 50, x: 420 },
+    { name: "A", midi: 57, x: 540 }
+];
+
+const PITCH_NAMES_SHARP = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "H"];
+const PITCH_NAMES_FLAT = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B", "H"];
+const LETTER_INDEX = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, H: 6 };
+
+const SCALES = {
+    "C-Dur": { pcs: [0, 2, 4, 5, 7, 9, 11], accidental: "sharp" },
+    "G-Dur": { pcs: [7, 9, 11, 0, 2, 4, 6], accidental: "sharp" },
+    "D-Dur": { pcs: [2, 4, 6, 7, 9, 11, 1], accidental: "sharp" },
+    "F-Dur": { pcs: [5, 7, 9, 10, 0, 2, 4], accidental: "flat" },
+    "B-Dur": { pcs: [10, 0, 2, 3, 5, 7, 9], accidental: "flat" }
+};
+
+const LAGEN = [
+    { name: "3. Lage", start: 7, end: 9, color: "#dcefd5" },
+    { name: "4. Lage", start: 9, end: 11, color: "#f5d0d0" },
+    { name: "5. Lage", start: 11, end: 12, color: "#dcefd5" }
+];
+
+const state = {
+    currentScale: "C-Dur",
+    mode: "browse",
+    targetMidi: null,
+    previousTargetMidi: null,
+    hintLevel: 0,
+    correct: 0,
+    attempts: 0,
+    streak: 0,
+    game: null
+};
+
+const notesGroup = document.getElementById("notes");
+const feedback = document.getElementById("feedback");
+const exerciseButton = document.getElementById("exercise-button");
+const hintButton = document.getElementById("hint-button");
+
+function pitchClass(midi) {
+    return ((midi % 12) + 12) % 12;
+}
+
+function octaveOf(midi) {
+    return Math.floor(midi / 12) - 1;
+}
+
+function usesFlats() {
+    return SCALES[state.currentScale].accidental === "flat";
+}
+
+function pitchName(pc) {
+    return (usesFlats() ? PITCH_NAMES_FLAT : PITCH_NAMES_SHARP)[pc];
+}
+
+function fullNoteName(midi) {
+    return pitchName(pitchClass(midi)) + octaveOf(midi);
+}
+
+function naturalLetterAndOctave(midi) {
+    const pc = pitchClass(midi);
+    const octave = octaveOf(midi);
+    const sharpNaturals = ["C", "C", "D", "D", "E", "F", "F", "G", "G", "A", "A", "H"];
+    const flatNaturals = ["C", "D", "D", "E", "E", "F", "G", "G", "A", "A", "H", "H"];
+    return { letter: (usesFlats() ? flatNaturals : sharpNaturals)[pc], octave };
+}
+
+function accidentalFor(midi) {
+    const pc = pitchClass(midi);
+    const name = pitchName(pc);
+    if (name.includes("♯")) return "♯";
+    if (name.includes("♭") || (usesFlats() && pc === 10)) return "♭"; // deutsches B = B♭
+    return "";
+}
+
+function getStaffY(midi) {
+    const note = naturalLetterAndOctave(midi);
+    const noteStep = note.octave * 7 + LETTER_INDEX[note.letter];
+    const bottomLineStep = 2 * 7 + LETTER_INDEX.G; // G2 = unterste Linie im Bassschlüssel
+    return 200 - (noteStep - bottomLineStep) * 7.5;
+}
+
+function clearStaff() {
+    document.getElementById("notehead").setAttribute("visibility", "hidden");
+    document.getElementById("stem").setAttribute("visibility", "hidden");
+    document.getElementById("accidental").setAttribute("visibility", "hidden");
+    document.getElementById("ledger-lines").replaceChildren();
+    document.getElementById("staff-caption").textContent = "Noch keine Note ausgewählt";
+}
+
+function addLedgerLine(y) {
+    const line = document.createElementNS(SVG_NS, "line");
+    line.setAttribute("x1", "196");
+    line.setAttribute("x2", "236");
+    line.setAttribute("y1", String(y));
+    line.setAttribute("y2", String(y));
+    line.setAttribute("stroke", "black");
+    line.setAttribute("stroke-width", "2");
+    document.getElementById("ledger-lines").appendChild(line);
+}
+
+function drawLedgerLines(noteY) {
+    document.getElementById("ledger-lines").replaceChildren();
+    if (noteY < 140) {
+        for (let y = 125; y >= noteY - 0.1; y -= 15) addLedgerLine(y);
+    } else if (noteY > 200) {
+        for (let y = 215; y <= noteY + 0.1; y += 15) addLedgerLine(y);
+    }
+}
+
+function showNoteOnStaff(midi, revealName = true) {
+    const y = getStaffY(midi);
+    const notehead = document.getElementById("notehead");
+    const stem = document.getElementById("stem");
+    const accidental = document.getElementById("accidental");
+    const accidentalText = accidentalFor(midi);
+
+    notehead.setAttribute("cy", String(y));
+    notehead.setAttribute("transform", `rotate(-18 216 ${y})`);
+    notehead.setAttribute("visibility", "visible");
+
+    const stemUp = y >= 170;
+    stem.setAttribute("x1", stemUp ? "225" : "207");
+    stem.setAttribute("x2", stemUp ? "225" : "207");
+    stem.setAttribute("y1", String(y));
+    stem.setAttribute("y2", String(y + (stemUp ? -45 : 45)));
+    stem.setAttribute("visibility", "visible");
+
+    accidental.textContent = accidentalText;
+    accidental.setAttribute("y", String(y + 9));
+    accidental.setAttribute("visibility", accidentalText ? "visible" : "hidden");
+
+    drawLedgerLines(y);
+    document.getElementById("staff-caption").textContent = revealName ? fullNoteName(midi) : "Welche Note ist das?";
+}
+
+function getY(semitones) {
+    const top = 100;
+    const bottom = 990;
+    const ratio = Math.pow(2, -semitones / 12);
+    const maxRatio = Math.pow(2, -MAX_SEMITONES / 12);
+    return top + ((1 - ratio) / (1 - maxRatio)) * (bottom - top);
+}
+
+function createLagen() {
+    const layer = document.getElementById("lage-layer");
+    layer.replaceChildren();
+    LAGEN.forEach(lage => {
+        const yStart = getY(lage.start);
+        const yEnd = getY(lage.end);
+        const rect = document.createElementNS(SVG_NS, "rect");
+        rect.setAttribute("x", "120");
+        rect.setAttribute("y", String(yStart));
+        rect.setAttribute("width", "460");
+        rect.setAttribute("height", String(yEnd - yStart));
+        rect.setAttribute("fill", lage.color);
+        rect.setAttribute("opacity", "0.6");
+        layer.appendChild(rect);
+
+        const text = document.createElementNS(SVG_NS, "text");
+        text.setAttribute("x", "594");
+        text.setAttribute("y", String(yStart + (yEnd - yStart) / 2 + 6));
+        text.setAttribute("class", "lage-label");
+        text.textContent = lage.name;
+        layer.appendChild(text);
+    });
+}
+
+function clearBoardMarks() {
+    document.querySelectorAll(".note-circle").forEach(circle => {
+        circle.classList.remove("selected", "highlight", "wrong");
+    });
+}
+
+function circleForGroup(group) {
+    return group.querySelector(".note-circle");
+}
+
+function createFingerboard() {
+    notesGroup.replaceChildren();
+    const allowed = new Set(SCALES[state.currentScale].pcs);
+
+    STRINGS.forEach(string => {
+        for (let semitones = 0; semitones <= MAX_SEMITONES; semitones++) {
+            const midi = string.midi + semitones;
+            const pc = pitchClass(midi);
+            const y = getY(semitones);
+            const isAllowed = allowed.has(pc);
+
+            const group = document.createElementNS(SVG_NS, "g");
+            group.classList.add("note-position");
+            group.dataset.midi = String(midi);
+            group.dataset.pc = String(pc);
+            group.dataset.string = string.name;
+            group.dataset.semitones = String(semitones);
+            group.setAttribute("role", "button");
+            group.setAttribute("tabindex", "0");
+            group.setAttribute("aria-label", `${fullNoteName(midi)} auf der ${string.name}-Saite, ${semitones === 0 ? "leere Saite" : semitones + " Halbtonschritte"}`);
+
+            const hit = document.createElementNS(SVG_NS, "circle");
+            hit.setAttribute("cx", String(string.x));
+            hit.setAttribute("cy", String(y));
+            hit.setAttribute("r", "25");
+            hit.setAttribute("class", "note-hit");
+            group.appendChild(hit);
+
+            const circle = document.createElementNS(SVG_NS, "circle");
+            circle.setAttribute("cx", String(string.x));
+            circle.setAttribute("cy", String(y));
+            circle.setAttribute("r", semitones === 0 ? "18" : "15");
+            circle.classList.add("note-circle");
+            if (!isAllowed) circle.classList.add("out-of-scale");
+            group.appendChild(circle);
+
+            const text = document.createElementNS(SVG_NS, "text");
+            text.setAttribute("x", String(string.x));
+            text.setAttribute("y", String(y + 4));
+            text.setAttribute("text-anchor", "middle");
+            text.setAttribute("class", "note-text");
+            text.textContent = isAllowed ? pitchName(pc) : "";
+            group.appendChild(text);
+
+            group.addEventListener("click", () => handleNoteSelection(group));
+            group.addEventListener("keydown", event => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    handleNoteSelection(group);
+                }
+            });
+            notesGroup.appendChild(group);
+        }
+    });
+}
+
+function setFeedback(message, type = "") {
+    feedback.textContent = message;
+    feedback.className = `feedback${type ? " " + type : ""}`;
+}
+
+function updateStats() {
+    document.getElementById("correct-count").textContent = String(state.correct);
+    document.getElementById("attempt-count").textContent = String(state.attempts);
+    document.getElementById("streak-count").textContent = String(state.streak);
+}
+
+function handleNoteSelection(group) {
+    if (state.mode === "game") {
+        if (group.classList.contains("game-disabled")) return;
+        if (!state.game || Date.now() >= state.game.deadline) { finishGame("beendet"); return; }
+        const midi = Number(group.dataset.midi);
+        if (midi === state.targetMidi) {
+            state.game.score += 1;
+            updateGameDisplay();
+            nextGameNote();
+        } else {
+            state.game.misses += 1;
+            const circle = circleForGroup(group);
+            circle.classList.add("wrong");
+            window.setTimeout(() => circle.classList.remove("wrong"), 300);
+        }
+        return;
+    }
+    const midi = Number(group.dataset.midi);
+    const circle = circleForGroup(group);
+
+    if (state.mode === "exercise" && state.targetMidi !== null) {
+        state.attempts += 1;
+        if (midi === state.targetMidi) {
+            state.correct += 1;
+            state.streak += 1;
+            state.mode = "solved";
+            highlightMidi(state.targetMidi);
+            showNoteOnStaff(state.targetMidi, true);
+            setFeedback(`Richtig: ${fullNoteName(state.targetMidi)}. Tippe auf „Nächste Aufgabe“.`, "success");
+            exerciseButton.textContent = "Nächste Aufgabe";
+            hintButton.disabled = true;
+        } else {
+            state.streak = 0;
+            circle.classList.add("wrong");
+            window.setTimeout(() => circle.classList.remove("wrong"), 700);
+            setFeedback(`${fullNoteName(midi)} ist noch nicht richtig. Versuche es noch einmal.`, "error");
+        }
+        updateStats();
+        return;
+    }
+
+    clearBoardMarks();
+    circle.classList.add("selected");
+    showNoteOnStaff(midi, true);
+    const steps = Number(group.dataset.semitones);
+    const position = steps === 0 ? "leere Saite" : `${steps} Halbtonschritte über der leeren Saite`;
+    setFeedback(`${fullNoteName(midi)} auf der ${group.dataset.string}-Saite – ${position}.`);
+}
+
+function highlightPitchClass(pc) {
+    if (state.mode === "game") return;
+    state.mode = "browse";
+    state.targetMidi = null;
+    hintButton.disabled = true;
+    exerciseButton.textContent = "Neue Aufgabe";
+    clearBoardMarks();
+    document.querySelectorAll(".note-position").forEach(group => {
+        if (Number(group.dataset.pc) === pc) circleForGroup(group).classList.add("highlight");
+    });
+    clearStaff();
+    setFeedback(`${pitchName(pc)} – alle Positionen im dargestellten Bereich.`);
+}
+
+function highlightMidi(midi) {
+    clearBoardMarks();
+    document.querySelectorAll(".note-position").forEach(group => {
+        if (Number(group.dataset.midi) === midi) circleForGroup(group).classList.add("highlight");
+    });
+}
+
+function buildPitchButtons() {
+    const container = document.getElementById("pitch-buttons");
+    container.replaceChildren();
+    for (let pc = 0; pc < 12; pc++) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "pitch-button";
+        button.textContent = pitchName(pc);
+        button.addEventListener("click", () => highlightPitchClass(pc));
+        container.appendChild(button);
+    }
+}
+
+function buildScaleButtons() {
+    const container = document.getElementById("scale-buttons");
+    container.replaceChildren();
+    Object.keys(SCALES).forEach(name => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = name.replace("-", "‑");
+        button.setAttribute("aria-pressed", String(name === state.currentScale));
+        button.addEventListener("click", () => setScale(name));
+        container.appendChild(button);
+    });
+}
+
+function setScale(name) {
+    if (state.mode === "game") return;
+    if (!SCALES[name]) return;
+    state.currentScale = name;
+    state.mode = "browse";
+    state.targetMidi = null;
+    state.hintLevel = 0;
+    clearStaff();
+    buildPitchButtons();
+    buildScaleButtons();
+    createFingerboard();
+    exerciseButton.textContent = "Neue Aufgabe";
+    hintButton.disabled = true;
+    setFeedback(`Aktive Tonleiter: ${name}. Starte eine Aufgabe oder erkunde das Griffbrett.`);
+}
+
+function exerciseCandidates() {
+    const allowed = new Set(SCALES[state.currentScale].pcs);
+    const uniqueMidi = new Set();
+    STRINGS.forEach(string => {
+        for (let semitones = EXERCISE_MIN_SEMITONES; semitones <= EXERCISE_MAX_SEMITONES; semitones++) {
+            const midi = string.midi + semitones;
+            if (allowed.has(pitchClass(midi))) uniqueMidi.add(midi);
+        }
+    });
+    return [...uniqueMidi].sort((a, b) => a - b);
+}
+
+function pickTarget() {
+    const candidates = exerciseCandidates();
+    if (candidates.length === 0) return null;
+    const withoutRepeat = candidates.filter(midi => midi !== state.previousTargetMidi);
+    const pool = withoutRepeat.length ? withoutRepeat : candidates;
+    return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function startExercise() {
+    if (state.mode === "game") return;
+    const target = pickTarget();
+    if (target === null) {
+        setFeedback("Für diese Tonleiter wurden keine passenden Übungstöne gefunden.", "error");
+        return;
+    }
+    state.mode = "exercise";
+    state.targetMidi = target;
+    state.previousTargetMidi = target;
+    state.hintLevel = 0;
+    clearBoardMarks();
+    showNoteOnStaff(target, false);
+    setFeedback(`Finde die gezeigte Note auf dem Griffbrett (${state.currentScale}, Lage 3–5).`);
+    exerciseButton.textContent = "Andere Aufgabe";
+    hintButton.disabled = false;
+}
+
+function showHint() {
+    if (state.mode !== "exercise" || state.targetMidi === null) return;
+    state.hintLevel += 1;
+    if (state.hintLevel === 1) {
+        setFeedback(`Hinweis 1: Der Ton heißt ${pitchName(pitchClass(state.targetMidi))}.`);
+    } else {
+        highlightMidi(state.targetMidi);
+        setFeedback(`Hinweis 2: Die gelben Punkte zeigen alle richtigen Positionen für ${fullNoteName(state.targetMidi)}.`);
+        hintButton.disabled = true;
+    }
+}
+
+function resetAll() {
+    if (state.mode === "game") return;
+    state.mode = "browse";
+    state.targetMidi = null;
+    state.previousTargetMidi = null;
+    state.hintLevel = 0;
+    state.correct = 0;
+    state.attempts = 0;
+    state.streak = 0;
+    clearBoardMarks();
+    clearStaff();
+    updateStats();
+    exerciseButton.textContent = "Neue Aufgabe";
+    hintButton.disabled = true;
+    setFeedback("Zurückgesetzt. Wähle eine Tonleiter, erkunde das Griffbrett oder starte eine Aufgabe.");
+}
+
+
+// Der Verlauf wird nur lokal im Browser gespeichert, nicht auf GitHub hochgeladen.
+const GAME_STORAGE = "cello-trainer-game-history-v03";
+const GAME_SECONDS = 60;
+// MIDI-Grenzen; das tiefe C des Cellos ist MIDI 36.
+const GAME_LEVELS = {1:{min:50,max:62},2:{min:36,max:62},3:{min:36,max:69}};
+const gameScaleSelect = document.getElementById("game-scale");
+Object.keys(SCALES).forEach(name => { const option = document.createElement("option"); option.value=name; option.textContent=name; gameScaleSelect.appendChild(option); });
+gameScaleSelect.value=state.currentScale;
+
+let gameInterval = null;
+function readHistory() {
+    try {
+        const value = JSON.parse(localStorage.getItem(GAME_STORAGE) || "[]");
+        return Array.isArray(value) ? value : [];
+    } catch (_) { return []; }
+}
+function saveHistory(history) {
+    try { localStorage.setItem(GAME_STORAGE, JSON.stringify(history)); return true; }
+    catch (_) { return false; }
+}
+function starsFor(score) { return score >= 15 ? 3 : score >= 10 ? 2 : score >= 5 ? 1 : 0; }
+function formatDate(iso) { return new Date(iso).toLocaleString("de-CH", {day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function bestScore() { return readHistory().reduce((best, g) => Math.max(best, Number(g.score) || 0), 0); }
+function renderHistory() {
+    const history = readHistory();
+    const tbody = document.getElementById("history-body");
+    tbody.replaceChildren();
+    document.getElementById("history-empty").hidden = history.length > 0;
+    const selectedScale=gameScaleSelect.value, selectedLevel=Number(document.getElementById("game-level").value);
+    const relevant=history.filter(g=>g.scale===selectedScale && g.level===selectedLevel);
+    document.getElementById("game-best").textContent = String(relevant.reduce((best,g)=>Math.max(best,Number(g.score)||0),0));
+    history.slice().reverse().forEach(entry => {
+        const tr = document.createElement("tr");
+        [formatDate(entry.started), entry.scale, String(entry.level || "–"), String(entry.score), "★".repeat(starsFor(entry.score)) || "–", entry.status].forEach(text => {
+            const td = document.createElement("td"); td.textContent = text; tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+    });
+}
+function updateGameDisplay() {
+    const g = state.game;
+    const score = g ? g.score : 0;
+    document.getElementById("game-score").textContent = String(score);
+    const stars = document.querySelectorAll("#game-stars span");
+    stars.forEach((star, i) => star.classList.toggle("earned", i < starsFor(score)));
+    if (g) {
+        const remaining = Math.max(0, (g.deadline - Date.now()) / 1000);
+        document.getElementById("game-time").textContent = String(Math.ceil(remaining));
+        document.getElementById("game-progress").value = remaining;
+    }
+}
+function nextGameNote() {
+    const targets = gameCandidates();
+    const pool = targets.filter(m => m !== state.previousTargetMidi);
+    const choices = pool.length ? pool : targets;
+    const target = choices[Math.floor(Math.random()*choices.length)] ?? null;
+    if (target === null) { finishGame("beendet"); return; }
+    state.targetMidi = target;
+    state.previousTargetMidi = target;
+    clearBoardMarks();
+    showNoteOnStaff(target, false);
+}
+function persistGame(status) {
+    if (!state.game) return;
+    const history = readHistory();
+    const entry = history.find(e => e.id === state.game.id);
+    if (entry) {
+        entry.score = state.game.score;
+        entry.misses = state.game.misses;
+        entry.status = status;
+        entry.ended = new Date().toISOString();
+        saveHistory(history);
+    }
+}
+function finishGame(status = "beendet") {
+    if (!state.game) return;
+    clearInterval(gameInterval); gameInterval = null;
+    const score = state.game.score;
+    persistGame(status);
+    state.game = null;
+    state.mode = "browse";
+    state.targetMidi = null;
+    document.body.classList.remove("game-active");
+    placeGameWorkspace(false);
+    document.querySelectorAll(".game-disabled").forEach(group=>group.classList.remove("game-disabled"));
+    document.getElementById("fingerboard").setAttribute("viewBox", "0 0 700 1120");
+    document.getElementById("game-start").disabled = false;
+    document.getElementById("game-stop").disabled = true;
+    document.getElementById("game-time").textContent = "0";
+    document.getElementById("game-progress").value = 0;
+    document.getElementById("game-result").textContent = `${score} richtige Noten · ${"★".repeat(starsFor(score)) || "noch kein Stern"} · ${status}`;
+    clearBoardMarks();
+    clearStaff();
+    setFeedback("Spiel beendet. Du kannst weiter üben oder einen neuen Sprint starten.");
+    renderHistory();
+}
+function tickGame() {
+    if (!state.game) return;
+    updateGameDisplay();
+    if (Date.now() >= state.game.deadline) finishGame("beendet");
+}
+function gameCandidates() {
+    const range=GAME_LEVELS[Number(document.getElementById("game-level").value)];
+    const allowed=new Set(SCALES[gameScaleSelect.value].pcs);
+    const notes=new Set();
+    STRINGS.forEach(string => {for(let step=0;step<=12;step++) {
+        const midi=string.midi+step;
+        if(midi>=range.min && midi<=range.max && allowed.has(pitchClass(midi))) notes.add(midi);
+    }});
+    return [...notes];
+}
+
+// Die beiden bestehenden SVG-Ansichten werden im Spiel in einen gemeinsamen Bereich versetzt.
+const workspace=document.getElementById("game-workspace");
+const staffPanel=document.querySelector('section[aria-label="Notensystem"]');
+const boardPanel=document.querySelector('section[aria-label="Cello-Griffbrett"]');
+const staffHome=document.createComment("staff-home"), boardHome=document.createComment("board-home");
+staffPanel.before(staffHome);boardPanel.before(boardHome);
+function placeGameWorkspace(active) {
+    if(active) { workspace.append(staffPanel,boardPanel); }
+    else { staffHome.after(staffPanel);boardHome.after(boardPanel); }
+}
+function renderScaleGuide() {
+    const svg=document.getElementById("scale-guide");svg.replaceChildren();
+    const scale=SCALES[gameScaleSelect.value];
+    document.getElementById("scale-guide-title").textContent="Tonleiter-Hilfe · "+gameScaleSelect.value;
+    const make=(tag,attrs,text)=>{const n=document.createElementNS(SVG_NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(text!==undefined)n.textContent=text;svg.appendChild(n);return n;};
+    // Fünf Linien des Bassschlüssels, Noten E2 bis A3.
+    for(let i=0;i<5;i++)make("line",{x1:35,x2:750,y1:36+i*12,y2:36+i*12,stroke:"#566",'stroke-width':1.5});
+    make("text",{x:2,y:76,'font-size':43},"𝄢");
+    const root=scale.pcs[0];let first=48;while(pitchClass(first)!==root)first++;
+    const pitches=[first];for(let i=1;i<8;i++){let midi=pitches[i-1]+1;while(pitchClass(midi)!==scale.pcs[i%7])midi++;pitches.push(midi);}
+    const letters=["C","D","E","F","G","A","H"];
+    const diatonic=midi=>{const pc=pitchClass(midi);const letter=(scale.names && scale.names[pc]) || pitchName(pc);const l=String(letter).replace(/^[^A-H]*/,"").charAt(0);return (Math.floor(midi/12)-1)*7+Math.max(0,letters.indexOf(l));};
+    const ref=diatonic(43); // G2 = unterste Bassschlüssel-Linie
+    pitches.forEach((midi,i)=>{
+       const x=100+i*87,y=84-(diatonic(midi)-ref)*6;
+       for(let ly=96;ly<=y;ly+=12)make("line",{x1:x-14,x2:x+14,y1:ly,y2:ly,stroke:"#444"});
+       for(let ly=24;ly>=y;ly-=12)make("line",{x1:x-14,x2:x+14,y1:ly,y2:ly,stroke:"#444"});
+       make("ellipse",{cx:x,cy:y,rx:9,ry:6,fill:"#202b27",transform:`rotate(-17 ${x} ${y})`});
+       const acc=accidentalFor(midi);
+       if(acc)make("text",{x:x-23,y:y+6,'font-size':19},acc);
+       make("text",{x,y:126,'text-anchor':"middle",'font-size':18,'font-weight':700},pitchName(pitchClass(midi)));
+    });
+}
+
+function startGame() {
+    if (state.game) return;
+    if (!gameCandidates().length) return;
+    setScale(gameScaleSelect.value);
+    const level=Number(document.getElementById("game-level").value);
+    const range=GAME_LEVELS[level];
+    const started = new Date();
+    const id = `${started.getTime()}-${Math.random().toString(36).slice(2)}`;
+    const entry = {id, started:started.toISOString(), scale:state.currentScale, level, score:0, misses:0, status:"gestartet"};
+    const history = readHistory();
+    history.push(entry);
+    const stored = saveHistory(history);
+    state.game = {id, level, score:0, misses:0, deadline:Date.now() + GAME_SECONDS * 1000};
+    state.mode = "game";
+    state.previousTargetMidi = null;
+    document.body.classList.add("game-active");
+    placeGameWorkspace(true);
+    renderScaleGuide();
+    document.getElementById("fingerboard").setAttribute("viewBox", "0 0 700 1120");
+    document.querySelectorAll(".note-position").forEach(group => {
+        const midi=Number(group.dataset.midi), step=Number(group.dataset.semitones);
+        group.classList.toggle("game-disabled",step>12 || midi<range.min || midi>range.max || !SCALES[gameScaleSelect.value].pcs.includes(pitchClass(midi)));
+    });
+    document.getElementById("game-start").disabled = true;
+    document.getElementById("game-stop").disabled = false;
+    document.getElementById("game-result").textContent = stored ? "Los geht’s!" : "Achtung: Verlauf kann auf diesem Gerät nicht gespeichert werden.";
+    setFeedback("Tippe so schnell wie möglich auf die richtige Position!");
+    updateGameDisplay();
+    nextGameNote();
+    gameInterval = window.setInterval(tickGame, 100);
+    document.querySelector(".game-panel").scrollIntoView({block:"start",behavior:"instant"});
+}
+function recoverUnfinishedGames() {
+    const history = readHistory();
+    let changed = false;
+    history.forEach(entry => { if (entry.status === "gestartet") { entry.status = "unterbrochen"; changed = true; } });
+    if (changed) saveHistory(history);
+}
+gameScaleSelect.addEventListener("change",()=>{renderHistory();renderScaleGuide();});
+document.getElementById("game-level").addEventListener("change",renderHistory);
+document.getElementById("game-start").addEventListener("click", startGame);
+document.getElementById("game-stop").addEventListener("click", () => finishGame("abgebrochen"));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tickGame(); });
+recoverUnfinishedGames();
+renderHistory();
+
+exerciseButton.addEventListener("click", startExercise);
+hintButton.addEventListener("click", showHint);
+document.getElementById("reset-button").addEventListener("click", resetAll);
+
+createLagen();
+buildPitchButtons();
+buildScaleButtons();
+createFingerboard();
+updateStats();
+clearStaff();
+</script>
+</body>
+</html>
